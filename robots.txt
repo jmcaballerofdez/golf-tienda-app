@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /carrito
+Disallow: /pedido
+Disallow: /cuenta
+
+Sitemap: https://shopgolf.eu/sitemap.xml
