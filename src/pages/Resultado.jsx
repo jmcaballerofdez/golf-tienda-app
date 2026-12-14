@@ -9,7 +9,7 @@ export default function Resultado({ pedido, ok }) {
   useEffect(() => {
     if (ok) vaciar();
     // Limpia la dirección para que al recargar no se repita el mensaje
-    window.history.replaceState(null, '', window.location.pathname + '#/');
+    window.history.replaceState(null, '', '/');
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

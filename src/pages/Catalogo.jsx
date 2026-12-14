@@ -1,13 +1,16 @@
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useCatalogo } from '../data/catalogo';
 import { SECCIONES } from '../config';
 import { TarjetaProducto } from '../components/Comunes';
-import { descuento } from '../utils/tienda';
+import { descuento, rutaSeccion } from '../utils/tienda';
+import { useSeo } from '../utils/seo';
 
 export default function Catalogo() {
   const { productos: PRODUCTOS } = useCatalogo();
   const [params, setParams] = useSearchParams();
-  const seccion = params.get('seccion') || '';
+  const { seccion: seccionRuta } = useParams(); // /seccion/:seccion
+  const ir = useNavigate();
+  const seccion = seccionRuta || params.get('seccion') || '';
   const marca = params.get('marca') || '';
   const soloStock = params.get('stock') === '1';
   const orden = params.get('orden') || 'relevancia';
@@ -17,6 +20,13 @@ export default function Catalogo() {
 
   const fijar = (clave, valor) => {
     const p = new URLSearchParams(params);
+    if (clave === 'seccion') {
+      // Las secciones tienen dirección propia: /seccion/bolas
+      p.delete('seccion');
+      const resto = p.toString() ? `?${p}` : '';
+      ir((valor ? rutaSeccion(valor) : '/catalogo') + resto);
+      return;
+    }
     if (valor) p.set(clave, valor); else p.delete(clave);
     setParams(p);
   };
@@ -38,6 +48,15 @@ export default function Catalogo() {
   if (orden === 'relevancia') lista = [...lista].sort((a, b) => (b.stock > 0) - (a.stock > 0));
 
   const titulo = SECCIONES.find((s) => s.id === seccion)?.nombre || (soloOfertas ? 'Ofertas' : soloNovedades ? 'Novedades' : 'Catálogo');
+  const conFiltros = !!(marca || soloStock || q || soloOfertas || soloNovedades || params.get('orden') || params.get('seccion'));
+  useSeo({
+    titulo: seccion ? `${titulo} de golf` : titulo,
+    descripcion: seccion
+      ? `${titulo} de golf en ShopGolf, tienda en Ciudad Real. Stock real de nuestra tienda física, envío 24/48h y recogida gratis en el club.`
+      : 'Catálogo completo de ShopGolf: palos, bolas, guantes, calzado, ropa y accesorios de golf. Tienda física en Ciudad Real.',
+    ruta: seccion ? rutaSeccion(seccion) : '/catalogo',
+    noIndexar: conFiltros,
+  });
 
   return (
     <div className="contenedor bloque catalogo">

@@ -14,6 +14,7 @@ export default function Pedido() {
   const [pago, setPago] = useState('tarjeta');
   const [acepto, setAcepto] = useState(false);
   const [error, setError] = useState('');
+  const [enviando, setEnviando] = useState(false);
 
   if (lineas.length === 0)
     return (
@@ -27,8 +28,6 @@ export default function Pedido() {
   const total = subtotal + envio;
   const plazo = plazoPedido(lineas);
   const campo = (k) => ({ value: datos[k], onChange: (e) => setDatos({ ...datos, [k]: e.target.value }) });
-
-  const [enviando, setEnviando] = useState(false);
 
   const enviar = async (e) => {
     e.preventDefault();
@@ -46,7 +45,7 @@ export default function Pedido() {
       const r = await fetch(FUNCION_PEDIDO, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ data: { cliente: datos, entrega, metodo: pago, lineas: lineasPedido, urlVuelta: window.location.origin + window.location.pathname } }),
+        body: JSON.stringify({ data: { cliente: datos, entrega, metodo: pago, lineas: lineasPedido, urlVuelta: window.location.origin + '/' } }),
       });
       const j = await r.json();
       if (!r.ok || j.error) throw new Error(j.error?.message || 'No se ha podido iniciar el pago.');
@@ -114,7 +113,10 @@ export default function Pedido() {
           </div>
           <label className="check">
             <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />
-            Acepto las condiciones de compra y la política de privacidad
+            <span>
+              He leído y acepto las <a href="/condiciones-de-compra" target="_blank" rel="noopener">condiciones de compra</a> y
+              la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>
+            </span>
           </label>
           {error && <p className="error">{error}</p>}
         </div>

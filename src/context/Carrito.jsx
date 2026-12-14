@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useCatalogo } from '../data/catalogo';
+import { esSoloTienda } from '../utils/tienda';
 
 const Ctx = createContext(null);
 const CLAVE = 'shopgolf_carrito';
@@ -40,7 +41,7 @@ export function CarritoProvider({ children }) {
     () =>
       items
         .map((it) => ({ ...it, producto: PRODUCTOS.find((p) => p.id === it.id) }))
-        .filter((l) => l.producto),
+        .filter((l) => l.producto && !esSoloTienda(l.producto)), // las marcas solo-tienda no se compran online
     [items, PRODUCTOS]
   );
   const unidades = lineas.reduce((s, l) => s + l.cantidad, 0);

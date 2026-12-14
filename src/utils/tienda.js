@@ -1,4 +1,4 @@
-import { PLAZOS, ENVIO } from '../config';
+import { PLAZOS, ENVIO, MARCAS_SOLO_TIENDA } from '../config.js';
 
 // Stock de una talla concreta, o del total si no se indica
 export function stockDe(p, talla) {
@@ -33,4 +33,31 @@ export function costeEnvio(subtotal, metodo) {
 }
 
 export const descuento = (p) =>
-  p.precioAnterior && p.precioAnterior > p.precio ? Math.round((1 - p.precio / p.precioAnterior) * 100) : 0;
+  !esSoloTienda(p) && p.precioAnterior && p.precioAnterior > p.precio
+    ? Math.round((1 - p.precio / p.precioAnterior) * 100)
+    : 0;
+
+const normalizarMarca = (m = '') =>
+  String(m).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// Marcas que solo se venden en la tienda física (TaylorMade, Ping…)
+export const esSoloTienda = (p) => !!p && MARCAS_SOLO_TIENDA.includes(normalizarMarca(p.marca));
+
+// ── Direcciones limpias (SEO) ──────────────────────────────────────
+export function slug(texto = '') {
+  return String(texto)
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/ñ/g, 'n')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 70)
+    .replace(/-+$/g, '');
+}
+
+// /producto/nombre-del-producto--id
+export const rutaProducto = (p) => `/producto/${slug(p.nombre) || 'producto'}--${p.id}`;
+// De "nombre-del-producto--id" saca el id (también acepta el id solo)
+export const idDeRuta = (s = '') => (s.includes('--') ? s.slice(s.lastIndexOf('--') + 2) : s);
+export const rutaSeccion = (id) => `/seccion/${id}`;

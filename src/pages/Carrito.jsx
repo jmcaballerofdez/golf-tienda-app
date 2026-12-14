@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useCarrito } from '../context/Carrito';
 import { Ilustracion, Disponibilidad } from '../components/Comunes';
-import { euros, plazoPedido, costeEnvio } from '../utils/tienda';
+import { euros, plazoPedido, costeEnvio, rutaProducto } from '../utils/tienda';
 import { ENVIO } from '../config';
 
 export default function Carrito() {
@@ -26,9 +26,9 @@ export default function Carrito() {
         <div className="lineas">
           {lineas.map((l) => (
             <div className="linea" key={l.id + l.variante}>
-              <Ilustracion seccion={l.producto.seccion} />
+              <Ilustracion seccion={l.producto.seccion} foto={l.producto.fotos?.[0]} />
               <div className="linea-info">
-                <Link to={`/producto/${l.id}`}><strong>{l.producto.nombre}</strong></Link>
+                <Link to={rutaProducto({ ...l.producto, id: l.id })}><strong>{l.producto.nombre}</strong></Link>
                 <span>{l.producto.marca}{l.variante && ` · ${l.variante}`}</span>
                 <Disponibilidad producto={l.producto} talla={l.variante} completa />
               </div>

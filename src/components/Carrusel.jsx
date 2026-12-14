@@ -44,6 +44,31 @@ const DIBUJOS = {
   ),
 };
 
+// Resalta una palabra del título (campo "destacado" de la campaña)
+function Titulo({ texto, destacado }) {
+  const i = destacado ? texto.indexOf(destacado) : -1;
+  if (i < 0) return texto;
+  return (
+    <>
+      {texto.slice(0, i)}
+      <em className="slide-dest">{destacado}</em>
+      {texto.slice(i + destacado.length)}
+    </>
+  );
+}
+
+// Colinas del campo con bandera, al pie de cada diapositiva
+function Colinas() {
+  return (
+    <svg className="slide-colinas" viewBox="0 0 1200 130" preserveAspectRatio="none" aria-hidden="true">
+      <path className="c1" d="M0 70 C 220 20, 420 40, 640 62 S 1000 30, 1200 52 V130 H0 Z" />
+      <path className="c2" d="M0 104 C 260 70, 520 92, 760 96 S 1060 76, 1200 88 V130 H0 Z" />
+      <path className="bandera" d="M1050 80 V40" />
+      <path className="bandera-tela" d="M1050 40 L1072 46 L1050 52 Z" />
+    </svg>
+  );
+}
+
 export default function Carrusel() {
   const slides = campanasActivas();
   const pista = useRef(null);
@@ -76,7 +101,7 @@ export default function Carrusel() {
 
   return (
     <section
-      className="carrusel"
+      className={`carrusel ${pausa ? 'pausa' : ''}`}
       aria-roledescription="carrusel"
       aria-label="Campañas"
       onMouseEnter={() => setPausa(true)}
@@ -86,14 +111,33 @@ export default function Carrusel() {
     >
       <div className="carrusel-pista" ref={pista}>
         {slides.map((c, i) => (
-          <article key={c.id} className={`slide tema-${c.tema}`} aria-label={`${i + 1} de ${slides.length}`}>
-            <div className="slide-texto">
-              <span className="slide-ante">{c.antetitulo}</span>
-              <h2>{c.titulo}</h2>
-              <p>{c.texto}</p>
-              <Link to={c.enlace} className="btn slide-btn">{c.boton}</Link>
+          <article key={c.id} className={`slide tema-${c.tema} ${i === actual ? 'activa' : ''}`} aria-label={`${i + 1} de ${slides.length}`}>
+            <div className="slide-fondo">
+              <span className="aurora a1" />
+              <span className="aurora a2" />
+              <Colinas />
             </div>
-            <svg className="slide-dibujo" viewBox="0 0 200 200" aria-hidden="true">{DIBUJOS[c.dibujo]}</svg>
+            <div className="slide-texto">
+              <span className="slide-ante"><i />{c.antetitulo}</span>
+              <h2><Titulo texto={c.titulo} destacado={c.destacado} /></h2>
+              <p>{c.texto}</p>
+              <div className="slide-botones">
+                <Link to={c.enlace} className="btn slide-btn">{c.boton} <span>→</span></Link>
+                <Link to="/catalogo" className="slide-link">Ver catálogo</Link>
+              </div>
+            </div>
+            <div className="slide-arte" aria-hidden="true">
+              <div className="orbe">
+                <span className="orbe-anillo" />
+                <svg className="slide-dibujo" viewBox="0 0 200 200">{DIBUJOS[c.dibujo]}</svg>
+              </div>
+              {c.sello && (
+                <span className="slide-sello">
+                  <small>{c.sello[0]}</small>
+                  <strong>{c.sello[1]}</strong>
+                </span>
+              )}
+            </div>
           </article>
         ))}
       </div>
@@ -101,6 +145,9 @@ export default function Carrusel() {
         <>
           <button className="carrusel-flecha izq" onClick={() => ir(actual - 1)} aria-label="Anterior">‹</button>
           <button className="carrusel-flecha der" onClick={() => ir(actual + 1)} aria-label="Siguiente">›</button>
+          <div className="carrusel-contador">
+            <b>{String(actual + 1).padStart(2, '0')}</b> / {String(slides.length).padStart(2, '0')}
+          </div>
           <div className="carrusel-puntos">
             {slides.map((c, i) => (
               <button key={c.id} className={i === actual ? 'activo' : ''} onClick={() => ir(i)} aria-label={`Ir a ${c.antetitulo}`} />
